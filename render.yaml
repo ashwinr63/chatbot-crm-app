@@ -1,0 +1,29 @@
+services:
+  - type: web
+    name: crm-chatbot-backend
+    env: docker
+    dockerfilePath: ./Dockerfile.backend
+    plan: starter
+    envVars:
+      - key: HUGGINGFACE_TOKEN
+        sync: false
+      - key: LLM_MODEL
+        value: gpt2
+      - key: EMBEDDING_MODEL
+        value: sentence-transformers/all-mpnet-base-v2
+      - key: LOG_LEVEL
+        value: INFO
+      - key: CACHE_TTL
+        value: 3600
+    healthCheckPath: /health
+    autoDeploy: true
+
+  - type: web
+    name: crm-chatbot-frontend
+    env: docker
+    dockerfilePath: ./frontend/Dockerfile
+    plan: starter
+    envVars:
+      - key: VITE_API_BASE_URL
+        value: https://crm-chatbot-backend.onrender.com/api
+    autoDeploy: true

@@ -1,0 +1,29 @@
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.simple
+    container_name: crm-backend
+    environment:
+      - HUGGINGFACE_TOKEN=${HUGGINGFACE_TOKEN}
+      - LLM_MODEL=gpt2
+      - EMBEDDING_MODEL=sentence-transformers/all-mpnet-base-v2
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./faq_index:/app/faq_index
+      - ./crm_logs.txt:/app/crm_logs.txt
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile.simple
+    container_name: crm-frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+
+networks:
+  default:
+    name: crm-network
