@@ -2,7 +2,35 @@
 
 A modern, intelligent CRM support chatbot built with React, TypeScript, FastAPI, and AI/ML technologies. Features a beautiful, draggable chat interface with semantic search capabilities powered by HuggingFace models and FAISS vector store.
 
-![CRM Chatbot](https://img.shields.io/badge/React-19.1.1-blue) ![FastAPI](https://img.shields.io/badge/FastAPI-2.0-green) ![TypeScript](https://img.shields.io/badge/TypeScript-5.8.3-blue) ![TailwindCSS](https://img.shields.io/badge/TailwindCSS-4.1.13-cyan)
+![CRM Chatbot](https://img.shields.io/badge/React-19.1.1-blue) ![FastAPI](https://img.shields.io/badge/FastAPI-2.0-green) ![TypeScript](https://img.shields.io/badge/TypeScript-5.8.3-blue) ![TailwindCSS](https://img.shields.io/badge/TailwindCSS-4.1.13-cyan) ![Docker](https://img.shields.io/badge/Docker-Ready-blue)
+
+## 🚀 Quick Start (Recommended)
+
+The fastest way to get started is using Docker:
+
+```bash
+# 1. Clone the repository
+git clone https://github.com/ashwinr63/chatbot-crm-app.git
+cd chatbot-crm-app
+
+# 2. Create environment file
+cp env.docker .env
+# Edit .env and add your HuggingFace token (get it from https://huggingface.co/settings/tokens)
+
+# 3. Run the application
+./run-simple.sh
+
+# 4. Access the application
+# Frontend: http://localhost:3000
+# Backend API: http://localhost:8000
+# API Docs: http://localhost:8000/docs
+```
+
+**That's it!** The application will automatically:
+- Download and set up all dependencies
+- Build the Docker containers
+- Start both frontend and backend services
+- Create the AI model index on first run
 
 ## 🚀 Features
 
@@ -33,78 +61,68 @@ A modern, intelligent CRM support chatbot built with React, TypeScript, FastAPI,
 
 ## 📋 Prerequisites
 
-Before running the application, ensure you have:
+### For Docker Setup (Recommended)
+- **Docker** and **Docker Compose** installed
+- **Git** for version control
+- **HuggingFace Account** (for model access)
 
+### For Manual Setup
 - **Python 3.8+** installed
 - **Node.js 18+** and npm installed
 - **Git** for version control
 - **HuggingFace Account** (for model access)
 
-## 🛠️ Installation
+## 🛠️ Installation Options
 
-### 1. Clone the Repository
+### Option 1: Docker Setup (Recommended - Easiest)
 
+#### Simple Docker Setup
 ```bash
-git clone <your-repository-url>
-cd chatbot-crm-app
-```
-
-### 2. Backend Setup
-
-#### Create Virtual Environment
-```bash
-# Windows
-python -m venv venv
-venv\Scripts\activate
-
-# macOS/Linux
-python3 -m venv venv
-source venv/bin/activate
-```
-
-#### Install Python Dependencies
-```bash
-pip install -r requirements.txt
-```
-
-#### Environment Configuration
-```bash
-# Copy the example environment file
-cp env.example .env
-
-# Edit .env file with your HuggingFace token
-# Get your token from: https://huggingface.co/settings/tokens
-```
-
-**Required Environment Variables:**
-```env
-HUGGINGFACE_TOKEN=your_huggingface_token_here
-LLM_MODEL=gpt2
-EMBEDDING_MODEL=sentence-transformers/all-mpnet-base-v2
-```
-
-### 3. Frontend Setup
-
-```bash
-cd frontend
-npm install
-```
-
-## 🚀 Running the Application
-
-### Option 1: Docker Deployment (Recommended)
-
-#### Quick Start with Docker
-```bash
-# Clone the repository
-git clone <your-repository-url>
+# 1. Clone the repository
+git clone https://github.com/ashwinr63/chatbot-crm-app.git
 cd chatbot-crm-app
 
-# Copy environment file
+# 2. Create environment file
+cp env.docker .env
+# Edit .env and add your HuggingFace token
+
+# 3. Run the application
+./run-simple.sh
+
+# 4. Access the application
+# Frontend: http://localhost:3000
+# Backend API: http://localhost:8000
+# API Docs: http://localhost:8000/docs
+```
+
+#### Docker Management Commands
+```bash
+# View logs
+docker-compose -f docker-compose.simple.yml logs -f
+
+# Stop services
+docker-compose -f docker-compose.simple.yml down
+
+# Restart services
+docker-compose -f docker-compose.simple.yml restart
+
+# Clean up
+docker-compose -f docker-compose.simple.yml down -v
+```
+
+### Option 2: Full Docker Setup (Advanced)
+
+#### Production-Ready Docker Setup
+```bash
+# 1. Clone the repository
+git clone https://github.com/ashwinr63/chatbot-crm-app.git
+cd chatbot-crm-app
+
+# 2. Create environment file
 cp env.docker .env
 # Edit .env with your HuggingFace token
 
-# Deploy using the script
+# 3. Deploy using the script
 ./deploy.sh
 
 # OR manually
@@ -116,24 +134,42 @@ docker-compose up --build -d
 - **Backend API**: http://localhost:8000
 - **API Documentation**: http://localhost:8000/docs
 
-#### Docker Management Commands
+### Option 3: Manual Setup (Development)
+
+#### 1. Clone the Repository
 ```bash
-# View logs
-docker-compose logs -f
-
-# Stop services
-docker-compose down
-
-# Restart services
-docker-compose restart
-
-# Clean up
-docker-compose down -v
+git clone https://github.com/ashwinr63/chatbot-crm-app.git
+cd chatbot-crm-app
 ```
 
-### Option 2: Manual Setup
+#### 2. Backend Setup
+```bash
+# Create virtual environment
+python -m venv venv
 
-#### Start Backend (Terminal 1)
+# Activate virtual environment
+# Windows:
+venv\Scripts\activate
+# macOS/Linux:
+source venv/bin/activate
+
+# Install Python dependencies
+pip install -r requirements.txt
+
+# Create environment file
+cp env.example .env
+# Edit .env with your HuggingFace token
+```
+
+#### 3. Frontend Setup
+```bash
+cd frontend
+npm install
+```
+
+#### 4. Start the Application
+
+**Terminal 1 - Backend:**
 ```bash
 # From project root
 python service.py
@@ -141,7 +177,7 @@ python service.py
 uvicorn api.main:app --host 127.0.0.1 --port 8000
 ```
 
-#### Start Frontend (Terminal 2)
+**Terminal 2 - Frontend:**
 ```bash
 # From frontend directory
 cd frontend
@@ -153,7 +189,7 @@ npm run dev
 - **Backend API**: http://localhost:8000
 - **API Documentation**: http://localhost:8000/docs
 
-### Option 3: Use the Batch Script (Windows)
+### Option 4: Windows Batch Script
 ```bash
 # From project root
 run.bat
@@ -177,41 +213,66 @@ chatbot-crm-app/
 │   │   └── services/     # API service functions
 │   ├── package.json
 │   ├── Dockerfile        # Frontend container
+│   ├── Dockerfile.simple # Simple frontend container
 │   └── nginx.conf        # Nginx configuration
 ├── nginx/                 # Nginx reverse proxy
 │   └── nginx.conf        # Production nginx config
 ├── requirements.txt       # Python dependencies
-├── Dockerfile.backend    # Backend container
-├── docker-compose.yml    # Development orchestration
+├── Dockerfile.simple     # Simple backend container
+├── Dockerfile.backend    # Full backend container
+├── docker-compose.simple.yml # Simple Docker setup
+├── docker-compose.yml    # Full Docker orchestration
 ├── docker-compose.prod.yml # Production orchestration
-├── Makefile              # Development commands
-├── deploy.sh             # Deployment script
-├── .env                   # Environment variables (create from env.docker)
+├── run-simple.sh         # Simple startup script
+├── deploy.sh             # Full deployment script
+├── env.docker            # Docker environment template
+├── env.example           # Manual setup environment template
+├── .env                   # Environment variables (create from templates)
 ├── .gitignore            # Git ignore rules
 └── README.md             # This file
 ```
 
 ## 🔧 Configuration
 
-### Backend Configuration
+### Environment Variables
 
-The backend can be configured through environment variables:
+Create a `.env` file by copying from the appropriate template:
 
+```bash
+# For Docker setup
+cp env.docker .env
+
+# For manual setup
+cp env.example .env
+```
+
+**Required Environment Variables:**
 ```env
-# API Configuration
-API_HOST=127.0.0.1
-API_PORT=8000
+# HuggingFace Token (Required)
+HUGGINGFACE_TOKEN=your_huggingface_token_here
 
-# Model Configuration
+# Model Configuration (Optional)
 LLM_MODEL=gpt2
 EMBEDDING_MODEL=sentence-transformers/all-mpnet-base-v2
 
-# Cache Configuration
+# API Configuration (Optional)
+API_HOST=127.0.0.1
+API_PORT=8000
+
+# Cache Configuration (Optional)
 CACHE_TTL=3600
 
-# Logging
+# Logging (Optional)
 LOG_LEVEL=INFO
 ```
+
+### Getting Your HuggingFace Token
+
+1. Go to [HuggingFace Settings](https://huggingface.co/settings/tokens)
+2. Click "New token"
+3. Give it a name (e.g., "CRM Chatbot")
+4. Select "Read" permissions
+5. Copy the token and paste it in your `.env` file
 
 ### Frontend Configuration
 
@@ -281,25 +342,49 @@ curl "http://localhost:8000/info"
 
 ### Common Issues
 
+#### Docker Issues
+
+**Issue**: `Docker not found` or `Docker Compose not found`
+```bash
+# Solution: Install Docker Desktop
+# Windows: Download from https://www.docker.com/products/docker-desktop
+# macOS: Download from https://www.docker.com/products/docker-desktop
+# Linux: Follow instructions at https://docs.docker.com/engine/install/
+```
+
+**Issue**: `Permission denied` when running `./run-simple.sh`
+```bash
+# Solution: Make the script executable
+chmod +x run-simple.sh
+# Then run it
+./run-simple.sh
+```
+
+**Issue**: `Container fails to start` or `Out of memory`
+```bash
+# Solution: Increase Docker memory limits
+# Docker Desktop > Settings > Resources > Memory (set to 4GB+)
+```
+
 #### Backend Issues
 
 **Issue**: `ModuleNotFoundError` for HuggingFace models
 ```bash
-# Solution: Ensure HuggingFace token is set
-export HUGGINGFACE_TOKEN=your_token_here
-# Or add to .env file
+# Solution: Ensure HuggingFace token is set in .env file
+HUGGINGFACE_TOKEN=your_token_here
 ```
 
 **Issue**: `CUDA out of memory` errors
 ```bash
-# Solution: Use CPU instead of GPU
-# Set in .env: LLM_MODEL=gpt2 (CPU-compatible)
+# Solution: Use CPU instead of GPU (already configured)
+# The app is set to use CPU by default
 ```
 
 **Issue**: `FAISS index not found`
 ```bash
 # Solution: Let the application create the index on first run
 # The index will be automatically generated from the dataset
+# This may take a few minutes on first startup
 ```
 
 #### Frontend Issues
@@ -307,7 +392,7 @@ export HUGGINGFACE_TOKEN=your_token_here
 **Issue**: `Cannot connect to backend`
 ```bash
 # Solution: Ensure backend is running on port 8000
-# Check vite.config.ts proxy configuration
+# Check if containers are running: docker-compose ps
 ```
 
 **Issue**: `Build errors with TypeScript`
@@ -317,26 +402,53 @@ cd frontend
 npm run build
 ```
 
+#### General Issues
+
+**Issue**: `Port already in use`
+```bash
+# Solution: Stop other services using ports 3000 or 8000
+# Or change ports in docker-compose.simple.yml
+```
+
+**Issue**: `Slow startup` (first time only)
+```bash
+# Solution: This is normal on first run
+# The app needs to download models and create the index
+# Subsequent startups will be much faster
+```
+
 ### Performance Optimization
 
-1. **Enable GPU**: Set `CUDA_VISIBLE_DEVICES=0` for GPU acceleration
-2. **Increase Cache**: Modify `CACHE_TTL` in environment variables
-3. **Optimize Chunking**: Adjust chunk size in `data_loader.py`
-4. **Use Smaller Models**: Switch to lighter models for faster inference
+1. **First Run**: Allow 5-10 minutes for initial setup
+2. **Subsequent Runs**: Should start in 1-2 minutes
+3. **Memory**: Ensure Docker has at least 4GB RAM allocated
+4. **Storage**: Ensure at least 2GB free space for models
 
 ## 🧪 Testing
 
+### Quick Test
+```bash
+# Test the application is working
+curl -X POST "http://localhost:8000/chat" \
+  -H "Content-Type: application/json" \
+  -d '{"query": "hi"}'
+
+# Expected response: Greeting message
+```
+
 ### Backend Testing
 ```bash
-# Test RAG pipeline
-python test_rag.py
+# Test RAG pipeline (inside Docker container)
+docker-compose -f docker-compose.simple.yml exec backend python test_rag.py
 
 # Test API endpoints
 curl http://localhost:8000/health
+curl http://localhost:8000/info
 ```
 
 ### Frontend Testing
 ```bash
+# Test frontend build
 cd frontend
 npm run build
 npm run preview
@@ -345,7 +457,8 @@ npm run preview
 ## 📈 Monitoring
 
 ### Logs
-- **Backend Logs**: `crm_logs.txt`
+- **Backend Logs**: `crm_logs.txt` (in project root)
+- **Docker Logs**: `docker-compose -f docker-compose.simple.yml logs -f`
 - **Application Logs**: Check console output
 - **Error Tracking**: Monitor FastAPI error responses
 
@@ -353,6 +466,7 @@ npm run preview
 - **Query Analytics**: Available via `/analytics` endpoint
 - **Performance Metrics**: Monitor response times
 - **Cache Hit Rates**: Track cache effectiveness
+- **Health Status**: Check `/health` endpoint
 
 ## 🤝 Contributing
 
@@ -377,65 +491,45 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ## 🐳 Docker Deployment
 
-### Quick Start with Docker
+### Simple Docker Setup (Recommended)
 
-The easiest way to run the application is using Docker Compose:
+The easiest way to run the application:
 
 ```bash
-# Clone the repository
-git clone <your-repository-url>
+# 1. Clone the repository
+git clone https://github.com/ashwinr63/chatbot-crm-app.git
 cd chatbot-crm-app
 
-# Copy environment file
+# 2. Create environment file
 cp env.docker .env
 # Edit .env with your HuggingFace token
 
-# Start the application
-make dev
-# OR
-docker-compose up --build
+# 3. Run the application
+./run-simple.sh
 
-# Access the application
+# 4. Access the application
 # Frontend: http://localhost:3000
 # Backend API: http://localhost:8000
 # API Docs: http://localhost:8000/docs
 ```
 
-### Docker Commands
+### Docker Management Commands
 
 ```bash
-# Build containers
-make build
-
-# Start services
-make up
-
 # View logs
-make logs
+docker-compose -f docker-compose.simple.yml logs -f
 
 # Stop services
-make down
+docker-compose -f docker-compose.simple.yml down
+
+# Restart services
+docker-compose -f docker-compose.simple.yml restart
 
 # Clean up
-make clean
-
-# Production deployment
-make prod
+docker-compose -f docker-compose.simple.yml down -v
 ```
 
-### Environment Variables
-
-Create a `.env` file with the following variables:
-
-```env
-HUGGINGFACE_TOKEN=your_huggingface_token_here
-LLM_MODEL=gpt2
-EMBEDDING_MODEL=sentence-transformers/all-mpnet-base-v2
-LOG_LEVEL=INFO
-CACHE_TTL=3600
-```
-
-### Production Deployment
+### Production Docker Setup
 
 For production deployment:
 
@@ -464,6 +558,18 @@ docker-compose -f docker-compose.prod.yml -f docker-compose.nginx.yml up -d
 - **Fly.io**: Global deployment with edge computing
 - **Vercel**: Frontend deployment with serverless functions
 
+### Quick Cloud Deployment
+
+1. **Fork this repository** to your GitHub account
+2. **Connect to your preferred platform**:
+   - Railway: Connect GitHub repo, uses `railway.json`
+   - Render: Connect GitHub repo, uses `render.yaml`
+   - Fly.io: Connect GitHub repo, uses `fly.toml`
+   - Vercel: Connect GitHub repo, uses `vercel.json`
+3. **Set environment variables** in your platform's dashboard:
+   - `HUGGINGFACE_TOKEN`: Your HuggingFace token
+4. **Deploy** - the platform will automatically build and deploy
+
 ### Deployment Scripts
 
 ```bash
@@ -486,12 +592,21 @@ For detailed cloud deployment instructions, see [DEPLOYMENT.md](DEPLOYMENT.md).
 
 If you encounter any issues or have questions:
 
-1. Check the [Troubleshooting](#troubleshooting) section
-2. Review the [API Documentation](http://localhost:8000/docs)
-3. Check the [Deployment Guide](DEPLOYMENT.md)
-4. Open an issue on GitHub
-5. Contact the development team
+1. **Check the [Troubleshooting](#troubleshooting) section** above
+2. **Review the [API Documentation](http://localhost:8000/docs)** when running locally
+3. **Check the [Deployment Guide](DEPLOYMENT.md)** for cloud deployment
+4. **Open an issue on [GitHub](https://github.com/ashwinr63/chatbot-crm-app/issues)**
+5. **Check the logs** for error details
+
+### Getting Help
+
+- **Docker Issues**: Check Docker Desktop is running and has enough memory
+- **Backend Issues**: Check `crm_logs.txt` for error details
+- **Frontend Issues**: Check browser console for errors
+- **API Issues**: Test endpoints with curl or Postman
 
 ---
 
 **Happy Chatting! 🚀**
+
+*Built with ❤️ using React, FastAPI, and AI/ML technologies*
