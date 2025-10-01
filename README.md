@@ -92,7 +92,46 @@ npm install
 
 ## 🚀 Running the Application
 
-### Option 1: Run Both Services Separately
+### Option 1: Docker Deployment (Recommended)
+
+#### Quick Start with Docker
+```bash
+# Clone the repository
+git clone <your-repository-url>
+cd chatbot-crm-app
+
+# Copy environment file
+cp env.docker .env
+# Edit .env with your HuggingFace token
+
+# Deploy using the script
+./deploy.sh
+
+# OR manually
+docker-compose up --build -d
+```
+
+#### Access the Application
+- **Frontend**: http://localhost:3000
+- **Backend API**: http://localhost:8000
+- **API Documentation**: http://localhost:8000/docs
+
+#### Docker Management Commands
+```bash
+# View logs
+docker-compose logs -f
+
+# Stop services
+docker-compose down
+
+# Restart services
+docker-compose restart
+
+# Clean up
+docker-compose down -v
+```
+
+### Option 2: Manual Setup
 
 #### Start Backend (Terminal 1)
 ```bash
@@ -109,16 +148,16 @@ cd frontend
 npm run dev
 ```
 
-### Option 2: Use the Batch Script (Windows)
+#### Access the Application
+- **Frontend**: http://localhost:5173
+- **Backend API**: http://localhost:8000
+- **API Documentation**: http://localhost:8000/docs
+
+### Option 3: Use the Batch Script (Windows)
 ```bash
 # From project root
 run.bat
 ```
-
-### Access the Application
-- **Frontend**: http://localhost:5173
-- **Backend API**: http://localhost:8000
-- **API Documentation**: http://localhost:8000/docs
 
 ## 📁 Project Structure
 
@@ -137,9 +176,17 @@ chatbot-crm-app/
 │   │   ├── api/          # API client configuration
 │   │   └── services/     # API service functions
 │   ├── package.json
-│   └── vite.config.ts
+│   ├── Dockerfile        # Frontend container
+│   └── nginx.conf        # Nginx configuration
+├── nginx/                 # Nginx reverse proxy
+│   └── nginx.conf        # Production nginx config
 ├── requirements.txt       # Python dependencies
-├── .env                   # Environment variables (create from env.example)
+├── Dockerfile.backend    # Backend container
+├── docker-compose.yml    # Development orchestration
+├── docker-compose.prod.yml # Production orchestration
+├── Makefile              # Development commands
+├── deploy.sh             # Deployment script
+├── .env                   # Environment variables (create from env.docker)
 ├── .gitignore            # Git ignore rules
 └── README.md             # This file
 ```
@@ -328,14 +375,122 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 - **TailwindCSS** for the beautiful styling
 - **Bitext** for the customer support dataset
 
+## 🐳 Docker Deployment
+
+### Quick Start with Docker
+
+The easiest way to run the application is using Docker Compose:
+
+```bash
+# Clone the repository
+git clone <your-repository-url>
+cd chatbot-crm-app
+
+# Copy environment file
+cp env.docker .env
+# Edit .env with your HuggingFace token
+
+# Start the application
+make dev
+# OR
+docker-compose up --build
+
+# Access the application
+# Frontend: http://localhost:3000
+# Backend API: http://localhost:8000
+# API Docs: http://localhost:8000/docs
+```
+
+### Docker Commands
+
+```bash
+# Build containers
+make build
+
+# Start services
+make up
+
+# View logs
+make logs
+
+# Stop services
+make down
+
+# Clean up
+make clean
+
+# Production deployment
+make prod
+```
+
+### Environment Variables
+
+Create a `.env` file with the following variables:
+
+```env
+HUGGINGFACE_TOKEN=your_huggingface_token_here
+LLM_MODEL=gpt2
+EMBEDDING_MODEL=sentence-transformers/all-mpnet-base-v2
+LOG_LEVEL=INFO
+CACHE_TTL=3600
+```
+
+### Production Deployment
+
+For production deployment:
+
+```bash
+# Use production compose file
+docker-compose -f docker-compose.prod.yml up -d
+
+# With nginx reverse proxy
+docker-compose -f docker-compose.prod.yml -f docker-compose.nginx.yml up -d
+```
+
+### Container Details
+
+- **Backend**: FastAPI application with RAG pipeline
+- **Frontend**: React application served by Nginx
+- **Network**: Internal Docker network for service communication
+- **Volumes**: Persistent storage for FAISS index and logs
+- **Health Checks**: Automatic health monitoring for both services
+
+## ☁️ Cloud Deployment
+
+### Supported Platforms
+
+- **Railway**: Easy deployment with automatic scaling
+- **Render**: Simple deployment with automatic SSL
+- **Fly.io**: Global deployment with edge computing
+- **Vercel**: Frontend deployment with serverless functions
+
+### Deployment Scripts
+
+```bash
+# Railway deployment
+railway up
+
+# Render deployment
+# Connect GitHub repository to Render
+
+# Fly.io deployment
+fly deploy
+
+# Vercel deployment
+vercel
+```
+
+For detailed cloud deployment instructions, see [DEPLOYMENT.md](DEPLOYMENT.md).
+
 ## 📞 Support
 
 If you encounter any issues or have questions:
 
 1. Check the [Troubleshooting](#troubleshooting) section
 2. Review the [API Documentation](http://localhost:8000/docs)
-3. Open an issue on GitHub
-4. Contact the development team
+3. Check the [Deployment Guide](DEPLOYMENT.md)
+4. Open an issue on GitHub
+5. Contact the development team
 
 ---
 

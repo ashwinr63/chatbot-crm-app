@@ -24,9 +24,24 @@ logger = logging.getLogger(__name__)
 query_cache = TTLCache(maxsize=1000, ttl=3600)
 
 # CORS middleware for frontend
+allowed_origins = [
+    "http://localhost:5173",  # Vite dev server
+    "http://localhost:3000",  # Docker frontend
+    "http://frontend:80",     # Docker internal network
+    "https://your-github-username.github.io",  # GitHub Pages
+    "https://your-app.vercel.app",  # Vercel
+    "https://your-app.railway.app",  # Railway
+    "https://your-app.render.com",   # Render
+    "https://your-app.fly.dev",      # Fly.io
+]
+
+# Add environment-specific origins
+if os.getenv("FRONTEND_URL"):
+    allowed_origins.append(os.getenv("FRONTEND_URL"))
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173", "https://your-github-username.github.io"],  # Dev and production
+    allow_origins=allowed_origins,
     allow_methods=["*"],
     allow_headers=["*"],
     allow_credentials=True,
