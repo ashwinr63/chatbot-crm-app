@@ -1,4 +1,5 @@
 import logging
+import hashlib
 from huggingface_hub import login
 from langchain_community.llms import HuggingFacePipeline
 from langchain.chains import RetrievalQA
@@ -25,9 +26,14 @@ else:
     logger.warning("No HuggingFace token found in environment variables")
 
 
-# Improved caching with TTL
-from cachetools import TTLCache
-cache = TTLCache(maxsize=1000, ttl=3600)  # 1 hour TTL
+def _sanitize_for_log(text: str, max_length: int = 50) -> str:
+    """Truncate and hash text for safe logging."""
+    if not text:
+        return "<empty>"
+    query_hash = hashlib.sha256(text.encode()).hexdigest()[:8]
+    truncated = text[:max_length] + ("..." if len(text) > max_length else "")
+    return f"{truncated} [hash:{query_hash}]"
+
 
 # Define hybrid_retriever at module level
 def hybrid_retriever(vectorstore, query, k=3):
@@ -75,7 +81,7 @@ def hybrid_retriever(vectorstore, query, k=3):
         return list(unique_combined.values())[:k]
 
     except Exception as e:
-        logger.warning(f"Error in hybrid_retriever: {str(e)}, falling back to semantic search")
+        logger.warning(f"Hybrid retrieval error, falling back to semantic search: {type(e).__name__}")
         return vectorstore.similarity_search(query, k=k)
 
 # Enhanced prompt template
@@ -99,7 +105,7 @@ qa_chain = None
 def setup_rag_pipeline(vectorstore):
     """Setup RAG pipeline with improved configuration."""
     global qa_chain
-    
+
     try:
         # Use a reliable causal language model
         llm = HuggingFacePipeline.from_model_id(
@@ -117,7 +123,7 @@ def setup_rag_pipeline(vectorstore):
             },
             device=-1
         )
-        
+
         qa_chain = RetrievalQA.from_chain_type(
             llm=llm,
             chain_type="stuff",
@@ -128,7 +134,7 @@ def setup_rag_pipeline(vectorstore):
             return_source_documents=True,
             chain_type_kwargs={"prompt": PROMPT}
         )
-        
+
         logger.info("RAG pipeline setup completed successfully")
         return qa_chain
 
@@ -139,60 +145,52 @@ def setup_rag_pipeline(vectorstore):
 async def process_query(query: str) -> str:
     """Enhanced query processing with better error handling and fallbacks."""
     global qa_chain
-    
-    # Check cache first
-    if query in cache:
-        logger.info(f"Cache hit for query: {query}")
-        return cache[query]
-    
+
     # For simple greetings and test queries, return immediate response
     query_lower = query.lower().strip()
     if any(word in query_lower for word in ['hi', 'hello', 'hey', 'good morning', 'good afternoon', 'good evening']):
         response = "Hello! I'm your CRM support assistant. I can help you with:\n- Account and login issues\n- Order tracking and management\n- Billing and payment questions\n- General support inquiries\n\nHow can I assist you today?"
-        cache[query] = response
-        logger.info(f"Generated greeting response for query: {query}")
+        logger.info(f"Greeting response generated: {_sanitize_for_log(query)}")
         return response
-    
+
     if query_lower in ['test', 'testing', 'hello world']:
         response = "Hello! I'm working and ready to help. I can assist you with:\n- Account and login issues\n- Order tracking and management\n- Billing and payment questions\n- General support inquiries\n\nWhat would you like to know?"
-        cache[query] = response
-        logger.info(f"Generated test response for query: {query}")
+        logger.info(f"Test response generated: {_sanitize_for_log(query)}")
         return response
-    
+
     # For now, use fallback responses for all other queries to avoid RAG pipeline issues
-    logger.info(f"Using fallback response for query: {query}")
+    logger.info(f"Fallback response used: {_sanitize_for_log(query)}")
     response = get_fallback_response(query)
-    cache[query] = response
     return response
 
 def get_contextual_response(query: str, context: str) -> str:
     """Generate response based on context when LLM fails."""
     query_lower = query.lower()
-    
+
     # Simple keyword matching in context
     if any(word in context.lower() for word in ['password', 'login', 'account']):
         return "Based on your query about account access, here are some helpful steps:\n- Check your login credentials\n- Use the 'Forgot Password' link if needed\n- Contact support for account issues\n\nIf you need further assistance, please contact support at support.yourcrm.com."
-    
+
     elif any(word in context.lower() for word in ['order', 'purchase', 'buy']):
         return "Based on your query about orders, here are some helpful steps:\n- Check your order history in your account\n- Track your shipment status\n- Contact support for order-related issues\n\nIf you need further assistance, please contact support at support.yourcrm.com."
-    
+
     elif any(word in context.lower() for word in ['billing', 'payment', 'invoice']):
         return "Based on your query about billing, here are some helpful steps:\n- Review your payment history\n- Check for any pending charges\n- Download invoices from your account\n- Contact billing support for payment issues\n\nIf you need further assistance, please contact support at support.yourcrm.com."
-    
+
     elif any(word in context.lower() for word in ['support', 'help', 'assistance']):
         return "I'm here to help! Here are some ways to get assistance:\n- Check our FAQ section for common questions\n- Contact our support team directly\n- Submit a support ticket for specific issues\n\nIf you need further assistance, please contact support at support.yourcrm.com."
-    
+
     # For simple greetings
     elif any(word in query_lower for word in ['hi', 'hello', 'hey', 'good morning', 'good afternoon', 'good evening']):
         return "Hello! I'm your CRM support assistant. I can help you with:\n- Account and login issues\n- Order tracking and management\n- Billing and payment questions\n- General support inquiries\n\nHow can I assist you today?"
-    
+
     # For test queries
     elif query_lower in ['test', 'testing', 'hello world']:
         return "Hello! I'm working and ready to help. I can assist you with:\n- Account and login issues\n- Order tracking and management\n- Billing and payment questions\n- General support inquiries\n\nWhat would you like to know?"
-    
+
     # Default contextual response
     else:
-        return f"Based on your query '{query}', here are some general steps:\n- Check your account settings\n- Review our help documentation\n- Contact support for specific assistance\n\nIf you need further assistance, please contact support at support.yourcrm.com."
+        return "Based on your query, here are some general steps:\n- Check your account settings\n- Review our help documentation\n- Contact support for specific assistance\n\nIf you need further assistance, please contact support at support.yourcrm.com."
 
 def get_fallback_response(query: str) -> str:
     """Generate contextual fallback responses based on query keywords with priority matching."""
@@ -201,7 +199,7 @@ def get_fallback_response(query: str) -> str:
     # For simple greetings
     if any(word in query_lower for word in ['hi', 'hello', 'hey', 'good morning', 'good afternoon', 'good evening']):
         return "Hello! I'm your CRM support assistant. I can help you with:\n- Account and login issues\n- Order tracking and management\n- Billing and payment questions\n- General support inquiries\n\nHow can I assist you today?"
-    
+
     # For test queries
     if query_lower in ['test', 'testing', 'hello world']:
         return "Hello! I'm working and ready to help. I can assist you with:\n- Account and login issues\n- Order tracking and management\n- Billing and payment questions\n- General support inquiries\n\nWhat would you like to know?"

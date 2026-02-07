@@ -1,9 +1,9 @@
 // src/api/chatApi.ts
-import { apiClient } from "./client";
+import { apiClient, adminClient } from "./client";
 
 export async function sendMessageToBackend(message: string, conversationId?: string | null): Promise<{ reply: string; conversationId?: string; suggestedActions?: string[] }> {
   try {
-    const payload: any = { query: message };
+    const payload: Record<string, string> = { query: message };
     if (conversationId) {
       payload.conversation_id = conversationId;
     }
@@ -18,27 +18,27 @@ export async function sendMessageToBackend(message: string, conversationId?: str
   }
 }
 
-// API information endpoint
+// API information endpoint (admin-protected)
 export async function getApiInfo() {
   try {
-    const res = await apiClient.get("/info");
+    const res = await adminClient.get("/info");
     return res.data;
   } catch {
     throw new Error("Failed to get API information");
   }
 }
 
-// Analytics endpoint
+// Analytics endpoint (admin-protected)
 export async function getAnalytics() {
   try {
-    const res = await apiClient.get("/analytics");
+    const res = await adminClient.get("/analytics");
     return res.data;
   } catch {
     throw new Error("Failed to get analytics");
   }
 }
 
-// Health check endpoint
+// Health check endpoint (public)
 export async function getHealthStatus() {
   try {
     const res = await apiClient.get("/health");
@@ -48,10 +48,10 @@ export async function getHealthStatus() {
   }
 }
 
-// Reload data endpoint
+// Reload data endpoint (admin-protected)
 export async function reloadData() {
   try {
-    const res = await apiClient.post("/reload");
+    const res = await adminClient.post("/reload");
     return res.data;
   } catch {
     throw new Error("Failed to reload data");

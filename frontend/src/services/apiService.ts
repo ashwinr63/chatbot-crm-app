@@ -1,26 +1,26 @@
-import { apiClient } from "../api/client";
+import { apiClient, adminClient } from "../api/client";
 
-// API information endpoint
+// API information endpoint (admin-protected)
 export async function getApiInfo() {
   try {
-    const res = await apiClient.get("/info");
+    const res = await adminClient.get("/info");
     return res.data;
   } catch {
     throw new Error("Failed to get API information");
   }
 }
 
-// Analytics endpoint
+// Analytics endpoint (admin-protected)
 export async function getAnalytics() {
   try {
-    const res = await apiClient.get("/analytics");
+    const res = await adminClient.get("/analytics");
     return res.data;
   } catch {
     throw new Error("Failed to get analytics");
   }
 }
 
-// Health check endpoint
+// Health check endpoint (public)
 export async function getHealthStatus() {
   try {
     const res = await apiClient.get("/health");
@@ -30,10 +30,10 @@ export async function getHealthStatus() {
   }
 }
 
-// Reload data endpoint
+// Reload data endpoint (admin-protected)
 export async function reloadData() {
   try {
-    const res = await apiClient.post("/reload");
+    const res = await adminClient.post("/reload");
     return res.data;
   } catch {
     throw new Error("Failed to reload data");

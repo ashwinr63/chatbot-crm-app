@@ -7,12 +7,12 @@ const getBaseURL = () => {
   if (import.meta.env.VITE_API_BASE_URL) {
     return import.meta.env.VITE_API_BASE_URL;
   }
-  
+
   // Docker environment
   if (import.meta.env.MODE === 'production') {
     return '/api';
   }
-  
+
   // Development environment
   return '/api';
 };
@@ -46,6 +46,41 @@ apiClient.interceptors.response.use(
     console.error('API Response Error:', error);
     if (error.response?.status === 500) {
       console.error('Server Error:', error.response.data);
+    }
+    return Promise.reject(error);
+  }
+);
+
+// Admin API client with authentication for protected endpoints
+const adminToken = import.meta.env.VITE_ADMIN_TOKEN || '';
+
+export const adminClient = axios.create({
+  baseURL: getBaseURL(),
+  timeout: 30000,
+  headers: {
+    'Content-Type': 'application/json',
+  },
+});
+
+adminClient.interceptors.request.use(
+  (config) => {
+    if (adminToken) {
+      config.headers.Authorization = `Bearer ${adminToken}`;
+    }
+    console.log(`Admin API Request: ${config.method?.toUpperCase()} ${config.url}`);
+    return config;
+  },
+  (error) => {
+    console.error('Admin API Request Error:', error);
+    return Promise.reject(error);
+  }
+);
+
+adminClient.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    if (error.response?.status === 401) {
+      console.error('Admin authentication failed. Check VITE_ADMIN_TOKEN.');
     }
     return Promise.reject(error);
   }

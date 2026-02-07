@@ -5,9 +5,67 @@ from langchain_community.vectorstores import FAISS
 from datasets import load_dataset
 import pandas as pd
 import os
+import hashlib
 import logging
 
 logger = logging.getLogger(__name__)
+
+
+def _compute_file_hash(filepath: str) -> str:
+    """Compute SHA-256 hash of a file."""
+    sha256 = hashlib.sha256()
+    with open(filepath, "rb") as f:
+        for chunk in iter(lambda: f.read(8192), b""):
+            sha256.update(chunk)
+    return sha256.hexdigest()
+
+
+def _verify_index_integrity(index_path: str) -> bool:
+    """Verify FAISS index files haven't been tampered with."""
+    hash_file = os.path.join(index_path, ".index_hash")
+    faiss_file = os.path.join(index_path, "index.faiss")
+    pkl_file = os.path.join(index_path, "index.pkl")
+
+    if not os.path.exists(hash_file):
+        logger.warning("No index hash file found -- cannot verify integrity. "
+                       "Will regenerate index from source data.")
+        return False
+
+    try:
+        stored_hashes = {}
+        with open(hash_file, "r") as f:
+            for line in f:
+                name, hash_val = line.strip().split(":")
+                stored_hashes[name] = hash_val
+
+        for name, filepath in [("index.faiss", faiss_file), ("index.pkl", pkl_file)]:
+            if name not in stored_hashes:
+                logger.warning(f"Missing hash for {name}")
+                return False
+            actual_hash = _compute_file_hash(filepath)
+            if actual_hash != stored_hashes[name]:
+                logger.error(f"INTEGRITY CHECK FAILED for {name}! "
+                             f"Expected {stored_hashes[name]}, got {actual_hash}")
+                return False
+
+        logger.info("FAISS index integrity verified successfully")
+        return True
+    except Exception as e:
+        logger.error(f"Error verifying index integrity: {e}")
+        return False
+
+
+def _save_index_hashes(index_path: str):
+    """Save SHA-256 hashes of index files for future verification."""
+    faiss_file = os.path.join(index_path, "index.faiss")
+    pkl_file = os.path.join(index_path, "index.pkl")
+    hash_file = os.path.join(index_path, ".index_hash")
+
+    with open(hash_file, "w") as f:
+        f.write(f"index.faiss:{_compute_file_hash(faiss_file)}\n")
+        f.write(f"index.pkl:{_compute_file_hash(pkl_file)}\n")
+    logger.info("Index hashes saved for integrity verification")
+
 
 def load_and_embed_data():
     """Load Bitext Customer Support dataset and embed into FAISS with improved chunking."""
@@ -58,18 +116,21 @@ def load_and_embed_data():
         )
         
         index_path = "faq_index"
-        
-        if os.path.exists(index_path):
-            logger.info("Loading existing FAISS index...")
+
+        if os.path.exists(index_path) and _verify_index_integrity(index_path):
+            logger.info("Loading verified FAISS index...")
             vectorstore = FAISS.load_local(
-                index_path, 
-                embeddings, 
+                index_path,
+                embeddings,
                 allow_dangerous_deserialization=True
             )
         else:
+            if os.path.exists(index_path):
+                logger.warning("Index failed integrity check -- rebuilding from source data")
             logger.info("Creating new FAISS index...")
             vectorstore = FAISS.from_documents(chunks, embeddings)
             vectorstore.save_local(index_path)
+            _save_index_hashes(index_path)
             logger.info(f"FAISS index saved to {index_path}")
         
         return vectorstore
